@@ -1,0 +1,10 @@
+requests
+pandas
+pyarrow
+python-dotenv
+boto3
+s3fs
+snowflake-connector-python[pandas]
+apache-airflow
+snowflake-connector-python
+pyarrow

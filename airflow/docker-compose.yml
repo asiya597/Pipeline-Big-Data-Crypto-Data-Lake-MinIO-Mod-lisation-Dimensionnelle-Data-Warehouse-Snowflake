@@ -1,0 +1,82 @@
+services:
+
+  postgres:
+    image: postgres:15
+    container_name: airflow_postgres
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: airflow
+      POSTGRES_DB: airflow
+    ports:
+      - "5434:5432"
+
+  airflow-init:
+    image: apache/airflow:2.10.0
+    depends_on:
+      - postgres
+
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ../:/opt/project
+
+    working_dir: /opt/project
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      PYTHONPATH: /opt/project
+
+    command: >
+      bash -c "
+      airflow db migrate &&
+      airflow users create
+      --username admin
+      --password admin
+      --firstname admin
+      --lastname admin
+      --role Admin
+      --email admin@test.com
+      "
+
+  airflow-webserver:
+    image: apache/airflow:2.10.0
+    container_name: airflow_webserver
+    restart: always
+    depends_on:
+      - postgres
+
+    ports:
+      - "8080:8080"
+
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ../:/opt/project
+
+    working_dir: /opt/project
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      PYTHONPATH: /opt/project
+
+    command: webserver
+
+  airflow-scheduler:
+    image: apache/airflow:2.10.0
+    container_name: airflow_scheduler
+    restart: always
+    depends_on:
+      - postgres
+
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ../:/opt/project
+
+    working_dir: /opt/project
+
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres/airflow
+      PYTHONPATH: /opt/project
+
+    command: scheduler
